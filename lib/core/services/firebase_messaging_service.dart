@@ -175,6 +175,23 @@ class FirebaseMessagingService {
         // ignore: avoid_print
         print('[FCM Foreground Processing Error] $e');
       }
+    } else if (notification != null) {
+      // Si llega una notificación genérica (ej. desde la consola de Firebase sin data personalizada)
+      // y la app está abierta (foreground), la mostramos igual de forma local para depuración.
+      try {
+        final title = notification.title ?? 'Notificación Recibida';
+        final body = notification.body ?? '';
+        
+        await _notificationService.showNotification(
+          id: notification.hashCode,
+          title: title,
+          body: body,
+          payload: {'alert_id': 'GEN-${notification.hashCode}'},
+        );
+      } catch (e) {
+        // ignore: avoid_print
+        print('[FCM Generic Foreground Error] $e');
+      }
     }
   }
 
