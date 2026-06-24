@@ -33,16 +33,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     try {
       final fcmService = ref.read(firebaseMessagingServiceProvider);
-      
+
       // Obtener el token
       final token = await fcmService.getFcmToken();
-      
+
       // Obtener los permisos
       final settings = await fcmService.getNotificationSettings();
       final statusStr = _parsePermissionStatus(settings.authorizationStatus);
 
       setState(() {
-        _token = token ?? 'No se pudo obtener el token (Verifica conexión o config de Firebase)';
+        _token =
+            token ??
+            'No se pudo obtener el token (Verifica conexión o config de Firebase)';
         _permissionStatus = statusStr;
         _isLoadingToken = false;
       });
@@ -64,7 +66,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final fcmService = ref.read(firebaseMessagingServiceProvider);
       final settings = await fcmService.requestPermissions();
       final statusStr = _parsePermissionStatus(settings.authorizationStatus);
-      
+
       setState(() {
         _permissionStatus = statusStr;
         _isRequestingPermission = false;
@@ -78,7 +80,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           backgroundColor: AppColors.success,
         ),
       );
-      
+
       // Intentar recargar el token por si ahora ya se puede obtener
       await _loadDeviceData();
     } catch (e) {
@@ -129,9 +131,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isAuthorized = _permissionStatus.contains('Autorizado');
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Configuración del Dispositivo'),
-      ),
+      appBar: AppBar(title: const Text('Configuración del Dispositivo')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -144,17 +144,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   CircleAvatar(
                     radius: 28,
                     backgroundColor: AppColors.primary.withOpacity(0.1),
-                    child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 30),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      color: AppColors.primary,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Mamá de Mateo',
-                          style: AppTextStyles.titleMedium,
-                        ),
+                        Text('Mamá de Mateo', style: AppTextStyles.titleMedium),
                         SizedBox(height: 2),
                         Text(
                           'Tutor Principal',
@@ -169,10 +170,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 20),
 
             // Sección Estado de Permisos
-            const Text(
-              'Notificaciones Push',
-              style: AppTextStyles.titleMedium,
-            ),
+            const Text('Notificaciones Push', style: AppTextStyles.titleMedium),
             const SizedBox(height: 8),
             CustomCard(
               child: Column(
@@ -188,17 +186,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: isAuthorized 
-                              ? AppColors.success.withOpacity(0.1) 
+                          color: isAuthorized
+                              ? AppColors.success.withOpacity(0.1)
                               : AppColors.danger.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           _permissionStatus,
                           style: TextStyle(
-                            color: isAuthorized ? AppColors.success : AppColors.danger,
+                            color: isAuthorized
+                                ? AppColors.success
+                                : AppColors.danger,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -217,7 +220,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 16),
                   CustomButton(
-                    text: 'Solicitar Permisos de Nuevo',
+                    text: 'Solicitar Permisos',
                     icon: Icons.notifications_active_rounded,
                     isLoading: _isRequestingPermission,
                     backgroundColor: AppColors.primary.withOpacity(0.1),
@@ -255,7 +258,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: _isLoadingToken 
+                    child: _isLoadingToken
                         ? const Center(
                             child: SizedBox(
                               width: 20,
@@ -274,7 +277,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 16),
                   CustomButton(
-                    text: 'Copiar Token al Portapapeles',
+                    text: 'Copiar Token',
                     icon: Icons.copy_all_rounded,
                     onPressed: _isLoadingToken ? null : _copyTokenToClipboard,
                   ),

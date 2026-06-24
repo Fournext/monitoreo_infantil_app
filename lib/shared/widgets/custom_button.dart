@@ -56,9 +56,13 @@ class CustomButton extends StatelessWidget {
                     Icon(icon, size: 20, color: textColor),
                     const SizedBox(width: 8),
                   ],
-                  Text(
-                    text,
-                    style: AppTextStyles.buttonText.copyWith(color: textColor),
+                  Flexible(
+                    child: Text(
+                      text,
+                      style: AppTextStyles.buttonText.copyWith(color: textColor),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
                   ),
                 ],
               ),

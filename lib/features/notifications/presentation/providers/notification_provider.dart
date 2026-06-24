@@ -135,3 +135,20 @@ final firebaseMessagingServiceProvider = Provider<FirebaseMessagingService>((ref
     },
   );
 });
+
+// Provider para filtrar alertas por niño
+final notificationsByChildProvider = Provider.family<AsyncValue<List<AlertNotification>>, String>((ref, childCode) {
+  final historyAsync = ref.watch(notificationHistoryProvider);
+  return historyAsync.whenData(
+    (list) => list.where((e) => e.childCode == childCode).toList(),
+  );
+});
+
+// Provider para filtrar alertas por guardería
+final notificationsByDaycareProvider = Provider.family<AsyncValue<List<AlertNotification>>, String>((ref, daycareCode) {
+  final historyAsync = ref.watch(notificationHistoryProvider);
+  return historyAsync.whenData(
+    (list) => list.where((e) => e.daycareCode == daycareCode).toList(),
+  );
+});
+

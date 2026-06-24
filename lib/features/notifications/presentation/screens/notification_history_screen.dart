@@ -5,30 +5,53 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../../../shared/widgets/loading_widget.dart';
+import '../../domain/entities/alert_notification.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/alert_card.dart';
 
 class NotificationHistoryScreen extends ConsumerWidget {
-  const NotificationHistoryScreen({super.key});
+  final String? daycareCode;
+  final String? childCode;
+
+  const NotificationHistoryScreen({
+    super.key,
+    this.daycareCode,
+    this.childCode,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final historyAsync = ref.watch(notificationHistoryProvider);
+    final AsyncValue<List<AlertNotification>> historyAsync;
+    final String titleText;
+    
+    // Determinar qué proveedor usar según los filtros proporcionados
+    if (childCode != null && childCode!.isNotEmpty) {
+      historyAsync = ref.watch(notificationsByChildProvider(childCode!));
+      titleText = 'Alertas del Niño';
+    } else if (daycareCode != null && daycareCode!.isNotEmpty) {
+      historyAsync = ref.watch(notificationsByDaycareProvider(daycareCode!));
+      titleText = 'Alertas de Guardería';
+    } else {
+      historyAsync = ref.watch(notificationHistoryProvider);
+      titleText = 'Historial de Alertas';
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Historial de Alertas'),
+        title: Text(titleText),
         actions: [
-          historyAsync.maybeWhen(
-            data: (list) => list.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.danger),
-                    tooltip: 'Limpiar historial',
-                    onPressed: () => _showClearConfirmationDialog(context, ref),
-                  )
-                : const SizedBox.shrink(),
-            orElse: () => const SizedBox.shrink(),
-          ),
+          // Solo permitir limpiar historial si estamos viendo el listado completo sin filtros
+          if (childCode == null && daycareCode == null)
+            historyAsync.maybeWhen(
+              data: (list) => list.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.danger),
+                      tooltip: 'Limpiar historial',
+                      onPressed: () => _showClearConfirmationDialog(context, ref),
+                    )
+                  : const SizedBox.shrink(),
+              orElse: () => const SizedBox.shrink(),
+            ),
         ],
       ),
       body: historyAsync.when(
@@ -36,7 +59,7 @@ class NotificationHistoryScreen extends ConsumerWidget {
           if (notifications.isEmpty) {
             return const EmptyStateWidget(
               title: 'Sin alertas registradas',
-              description: 'Aquí aparecerá el historial de alertas cuando el niño salga de la guardería.',
+              description: 'No se encontraron alertas registradas para este filtro.',
               icon: Icons.notifications_off_rounded,
             );
           }
@@ -53,7 +76,6 @@ class NotificationHistoryScreen extends ConsumerWidget {
                 return AlertCard(
                   notification: notification,
                   onTap: () {
-                    // Navegar al detalle de la alerta
                     context.push('/detail/${notification.alertId}');
                   },
                 );
@@ -61,7 +83,7 @@ class NotificationHistoryScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const LoadingWidget(message: 'Cargando historial...'),
+        loading: () => const LoadingWidget(message: 'Cargando alertas...'),
         error: (error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),

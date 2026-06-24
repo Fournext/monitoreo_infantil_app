@@ -151,6 +151,26 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
                   ),
                 ),
                 
+                const SizedBox(height: 20),
+                CustomButton(
+                  text: 'Ver ubicación en tiempo real',
+                  icon: Icons.map_rounded,
+                  backgroundColor: AppColors.primary,
+                  textColor: Colors.white,
+                  onPressed: () {
+                    final uri = Uri(
+                      path: '/children/${alert.childCode}/live-map',
+                      queryParameters: {
+                        'daycareCode': alert.daycareCode,
+                        'childName': alert.childName,
+                        'daycareName': alert.daycareName,
+                        'alertMessage': alert.message,
+                      },
+                    );
+                    context.push(uri.toString());
+                  },
+                ),
+
                 // Nota de Privacidad
                 const SizedBox(height: 24),
                 Container(

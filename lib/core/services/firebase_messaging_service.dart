@@ -17,6 +17,33 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (data.containsKey('alert_id')) {
     try {
       final prefs = await SharedPreferences.getInstance();
+
+      // 1. Validar pertenencia del niño
+      final childCode = data['child_code']?.toString().trim().toUpperCase();
+      if (childCode == null) {
+        // ignore: avoid_print
+        print('[FCM Background] Alerta ignorada: child_code es nulo.');
+        return;
+      }
+
+      final linkedChildrenJson = prefs.getStringList(AppConstants.keyLinkedChildren) ?? [];
+      bool isChildLinked = false;
+      for (final childStr in linkedChildrenJson) {
+        try {
+          final childDecoded = jsonDecode(childStr) as Map<String, dynamic>;
+          if (childDecoded['code']?.toString().trim().toUpperCase() == childCode) {
+            isChildLinked = true;
+            break;
+          }
+        } catch (_) {}
+      }
+
+      if (!isChildLinked) {
+        // ignore: avoid_print
+        print('[FCM Background] Alerta ignorada: el niño $childCode no está vinculado.');
+        return;
+      }
+
       final historyJson = prefs.getStringList(AppConstants.keyAlertHistory) ?? [];
 
       // Validar si la alerta ya está guardada para evitar duplicados
@@ -144,6 +171,33 @@ class FirebaseMessagingService {
 
     if (data.containsKey('alert_id')) {
       try {
+        final childCode = data['child_code']?.toString().trim().toUpperCase();
+        if (childCode == null) {
+          // ignore: avoid_print
+          print('[FCM Foreground] Alerta ignorada: child_code es nulo.');
+          return;
+        }
+
+        // Validar pertenencia del niño
+        final prefs = await SharedPreferences.getInstance();
+        final linkedChildrenJson = prefs.getStringList(AppConstants.keyLinkedChildren) ?? [];
+        bool isChildLinked = false;
+        for (final childStr in linkedChildrenJson) {
+          try {
+            final childDecoded = jsonDecode(childStr) as Map<String, dynamic>;
+            if (childDecoded['code']?.toString().trim().toUpperCase() == childCode) {
+              isChildLinked = true;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (!isChildLinked) {
+          // ignore: avoid_print
+          print('[FCM Foreground] Alerta ignorada: el niño $childCode no está vinculado.');
+          return;
+        }
+
         final normalizedData = {
           'alert_id': data['alert_id'],
           'child_code': data['child_code'],
