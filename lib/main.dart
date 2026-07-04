@@ -37,10 +37,10 @@ void main() async {
         try {
           final payloadMap = jsonDecode(payloadStr) as Map<String, dynamic>;
           final alertId = payloadMap['alert_id'] as String;
-          AppRouter.navigatorKey.currentContext?.push('/detail/$alertId');
+          AppRouter.navigatorKey.currentContext?.push('/notifications/$alertId');
         } catch (_) {
           // Si el payload es la cadena simple del ID
-          AppRouter.navigatorKey.currentContext?.push('/detail/$payloadStr');
+          AppRouter.navigatorKey.currentContext?.push('/notifications/$payloadStr');
         }
       }
     },

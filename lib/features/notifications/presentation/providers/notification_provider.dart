@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/local_storage_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/services/firebase_messaging_service.dart';
@@ -19,8 +20,8 @@ final localStorageServiceProvider = Provider<LocalStorageService>((ref) {
 
 // Provider del repositorio
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
-  final storage = ref.watch(localStorageServiceProvider);
-  return NotificationRepositoryImpl(storage);
+  final dioClient = ref.watch(dioClientProvider);
+  return NotificationRepositoryImpl(dioClient);
 });
 
 // Providers de los casos de uso
@@ -131,7 +132,7 @@ final firebaseMessagingServiceProvider = Provider<FirebaseMessagingService>((ref
       await ref.read(notificationHistoryProvider.notifier).addNotification(model);
     },
     onAlertClicked: (alertId) {
-      AppRouter.navigatorKey.currentContext?.push('/detail/$alertId');
+      AppRouter.navigatorKey.currentContext?.push('/notifications/$alertId');
     },
   );
 });

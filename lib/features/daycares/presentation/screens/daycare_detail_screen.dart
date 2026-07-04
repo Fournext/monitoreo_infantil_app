@@ -21,7 +21,7 @@ class DaycareDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final daycareListAsync = ref.watch(daycareListProvider);
     final childrenListAsync = ref.watch(childListProvider);
-    final activeChildAsync = ref.watch(activeChildProvider);
+
 
     return daycareListAsync.when(
       data: (list) {
@@ -37,10 +37,7 @@ class DaycareDetailScreen extends ConsumerWidget {
           orElse: () => [],
         );
 
-        final activeChildCode = activeChildAsync.maybeWhen(
-          data: (child) => child?.code,
-          orElse: () => null,
-        );
+
 
         return Scaffold(
           appBar: AppBar(
@@ -159,12 +156,8 @@ class DaycareDetailScreen extends ConsumerWidget {
                       return ChildCard(
                         child: child,
                         daycareName: daycare.name,
-                        isActive: child.code == activeChildCode,
                         onTap: () {
                           context.push('/children/${child.code}');
-                        },
-                        onSelectActive: () {
-                          ref.read(activeChildProvider.notifier).selectChild(child.code);
                         },
                       );
                     },

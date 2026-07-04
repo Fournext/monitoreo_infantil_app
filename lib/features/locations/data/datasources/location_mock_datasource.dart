@@ -62,13 +62,15 @@ class LocationMockDataSource {
       }
 
       final locPoint = LocationPointModel(
-        id: 'LOC-MOCK-${DateTime.now().millisecondsSinceEpoch}-$index',
         childCode: childCode,
+        childName: 'Niño en Monitoreo',
         daycareCode: daycareCode,
+        daycareName: 'Guardería del Niño',
         latitude: point['lat']!,
         longitude: point['lng']!,
         accuracy: 8.5,
         isInsideArea: isInside,
+        monitoringStatus: isInside ? 'INSIDE_AREA' : 'OUTSIDE_AREA',
         receivedAt: DateTime.now(),
       );
 

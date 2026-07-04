@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/location_mock_datasource.dart';
 import '../../data/datasources/location_websocket_datasource.dart';
 import '../../data/repositories/location_repository_impl.dart';
@@ -9,7 +10,8 @@ import '../../domain/usecases/watch_child_location_usecase.dart';
 import '../../../children/presentation/providers/child_provider.dart';
 
 final locationWebSocketDataSourceProvider = Provider<LocationWebSocketDataSource>((ref) {
-  return LocationWebSocketDataSource();
+  final secureStorage = ref.watch(secureStorageServiceProvider);
+  return LocationWebSocketDataSource(secureStorage);
 });
 
 final locationMockDataSourceProvider = Provider<LocationMockDataSource>((ref) {
@@ -19,7 +21,8 @@ final locationMockDataSourceProvider = Provider<LocationMockDataSource>((ref) {
 final locationRepositoryProvider = Provider<LocationRepository>((ref) {
   final wsSource = ref.watch(locationWebSocketDataSourceProvider);
   final mockSource = ref.watch(locationMockDataSourceProvider);
-  return LocationRepositoryImpl(wsSource, mockSource);
+  final dioClient = ref.watch(dioClientProvider);
+  return LocationRepositoryImpl(wsSource, mockSource, dioClient);
 });
 
 final getLastChildLocationUseCaseProvider = Provider<GetLastChildLocationUseCase>((ref) {
@@ -41,7 +44,7 @@ final childLocationStreamProvider = StreamProvider.family<LocationPoint, String>
   final child = childListAsync.maybeWhen(
     data: (list) {
       try {
-        return list.firstWhere((c) => c.code == childCode);
+        return list.firstWhere((c) => c.childCode == childCode);
       } catch (_) {
         return null;
       }
@@ -66,6 +69,12 @@ final lastChildLocationProvider = Provider.family<LocationPoint?, String>((ref, 
   );
 });
 
+/// Provee la última ubicación conocida del niño obtenida mediante REST (antes del WS).
+final lastKnownLocationRESTProvider = FutureProvider.family<LocationPoint?, String>((ref, childCode) async {
+  final useCase = ref.watch(getLastChildLocationUseCaseProvider);
+  return await useCase.execute(childCode);
+});
+
 enum ConnectionStatus {
   connected('Conectado'),
   reconnecting('Reconectando...'),
@@ -84,7 +93,7 @@ final webSocketStatusProvider = Provider.family<ConnectionStatus, String>((ref, 
       if (loc.accuracy >= 100.0) {
         return ConnectionStatus.noSignal;
       }
-      if (loc.id.startsWith('LOC-MOCK')) {
+      if (loc.childCode.startsWith('LOC-MOCK')) {
         return ConnectionStatus.mock;
       }
       return ConnectionStatus.connected;

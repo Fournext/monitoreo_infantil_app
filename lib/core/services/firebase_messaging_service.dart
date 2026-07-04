@@ -31,7 +31,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       for (final childStr in linkedChildrenJson) {
         try {
           final childDecoded = jsonDecode(childStr) as Map<String, dynamic>;
-          if (childDecoded['code']?.toString().trim().toUpperCase() == childCode) {
+          final cachedCode = childDecoded['child_code'] ?? childDecoded['code'];
+          if (cachedCode?.toString().trim().toUpperCase() == childCode) {
             isChildLinked = true;
             break;
           }
@@ -50,17 +51,16 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       bool exists = false;
       for (final item in historyJson) {
         final decoded = jsonDecode(item) as Map<String, dynamic>;
-        if (decoded['alert_id'] == data['alert_id']) {
+        if (decoded['alert_id'] == data['alert_id'] || decoded['alert_code'] == data['alert_id']) {
           exists = true;
           break;
         }
       }
 
       if (!exists) {
-        // En un payload de FCM, el campo data suele ser Map<String, String>.
-        // Aseguramos que tenga los campos en el formato correcto
         final normalizedData = {
           'alert_id': data['alert_id'],
+          'alert_code': data['alert_id'],
           'child_code': data['child_code'],
           'child_name': data['child_name'],
           'daycare_code': data['daycare_code'],
@@ -185,7 +185,8 @@ class FirebaseMessagingService {
         for (final childStr in linkedChildrenJson) {
           try {
             final childDecoded = jsonDecode(childStr) as Map<String, dynamic>;
-            if (childDecoded['code']?.toString().trim().toUpperCase() == childCode) {
+            final cachedCode = childDecoded['child_code'] ?? childDecoded['code'];
+            if (cachedCode?.toString().trim().toUpperCase() == childCode) {
               isChildLinked = true;
               break;
             }
@@ -200,6 +201,7 @@ class FirebaseMessagingService {
 
         final normalizedData = {
           'alert_id': data['alert_id'],
+          'alert_code': data['alert_id'],
           'child_code': data['child_code'],
           'child_name': data['child_name'],
           'daycare_code': data['daycare_code'],
@@ -230,8 +232,6 @@ class FirebaseMessagingService {
         print('[FCM Foreground Processing Error] $e');
       }
     } else if (notification != null) {
-      // Si llega una notificación genérica (ej. desde la consola de Firebase sin data personalizada)
-      // y la app está abierta (foreground), la mostramos igual de forma local para depuración.
       try {
         final title = notification.title ?? 'Notificación Recibida';
         final body = notification.body ?? '';

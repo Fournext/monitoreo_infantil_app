@@ -76,7 +76,7 @@ class NotificationHistoryScreen extends ConsumerWidget {
                 return AlertCard(
                   notification: notification,
                   onTap: () {
-                    context.push('/detail/${notification.alertId}');
+                    context.push('/notifications/${notification.alertCode}');
                   },
                 );
               },

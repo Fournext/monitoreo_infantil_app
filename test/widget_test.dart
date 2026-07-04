@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:monitoreo_infantil_app/app/app.dart';
 import 'package:monitoreo_infantil_app/core/storage/local_storage_service.dart';
 import 'package:monitoreo_infantil_app/core/services/notification_service.dart';

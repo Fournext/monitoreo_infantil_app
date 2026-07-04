@@ -5,32 +5,28 @@ import '../../../../shared/widgets/custom_card.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../children/domain/entities/child.dart';
-import '../../../daycares/domain/entities/daycare.dart';
 
 class MonitoredChildCard extends StatelessWidget {
   final Child child;
-  final Daycare daycare;
   final VoidCallback onViewLocation;
   final VoidCallback onViewDetails;
 
   const MonitoredChildCard({
     super.key,
     required this.child,
-    required this.daycare,
     required this.onViewLocation,
     required this.onViewDetails,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Definir colores y badges basados en el estado de monitoreo
     Color statusColor;
     String statusText;
     IconData statusIcon;
 
     if (child.hasActiveAlert) {
       statusColor = AppColors.danger;
-      statusText = 'Alerta Activa: Fuera de Área';
+      statusText = 'Fuera del Área (Alerta)';
       statusIcon = Icons.warning_rounded;
     } else {
       switch (child.monitoringStatus) {
@@ -49,9 +45,10 @@ class MonitoredChildCard extends StatelessWidget {
           statusText = 'Sin Señal';
           statusIcon = Icons.wifi_off_rounded;
           break;
+        case ChildMonitoringStatus.noLocation:
         case ChildMonitoringStatus.unknown:
           statusColor = Colors.blueGrey;
-          statusText = 'Desconocido';
+          statusText = 'Sin información';
           statusIcon = Icons.help_outline_rounded;
           break;
       }
@@ -65,6 +62,8 @@ class MonitoredChildCard extends StatelessWidget {
         ? AppColors.danger.withOpacity(0.04)
         : Colors.white;
 
+    final initials = child.childName.trim().split(' ').map((e) => e.isNotEmpty ? e[0].toUpperCase() : '').take(2).join();
+
     return CustomCard(
       onTap: onViewDetails,
       borderSide: cardBorder,
@@ -74,7 +73,6 @@ class MonitoredChildCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Cabecera: Avatar + Nombre + Estado
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -88,7 +86,7 @@ class MonitoredChildCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    child.fullName.trim().split(' ').map((e) => e[0].toUpperCase()).take(2).join(),
+                    initials.isNotEmpty ? initials : 'N',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -104,7 +102,7 @@ class MonitoredChildCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      child.fullName,
+                      child.childName,
                       style: AppTextStyles.titleMedium.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -114,7 +112,7 @@ class MonitoredChildCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Código: ${child.code}',
+                      'Código: ${child.childCode}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -136,7 +134,7 @@ class MonitoredChildCard extends StatelessWidget {
                     Icon(statusIcon, color: statusColor, size: 14),
                     const SizedBox(width: 4),
                     Text(
-                      statusText.split(':').last.trim(),
+                      statusText,
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.bold,
@@ -151,14 +149,14 @@ class MonitoredChildCard extends StatelessWidget {
           
           const Divider(height: 16, color: AppColors.border),
           
-          // Información de Guardería y última hora
+          // Información de Guardería
           Row(
             children: [
               const Icon(Icons.home_work_rounded, size: 15, color: AppColors.textSecondary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${daycare.name} (${daycare.code})',
+                  '${child.daycareName} (${child.daycareCode})',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -189,16 +187,41 @@ class MonitoredChildCard extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // Botón de Acción
-          SizedBox(
-            width: double.infinity,
-            child: CustomButton(
-              text: child.hasActiveAlert ? 'Ver Alerta de Ubicación' : 'Ver Ubicación',
-              icon: Icons.map_rounded,
-              backgroundColor: child.hasActiveAlert ? AppColors.danger : AppColors.primary,
-              textColor: Colors.white,
-              onPressed: onViewLocation,
-            ),
+          // Botones de acción
+          Row(
+            children: [
+              Expanded(
+                child: CustomButton(
+                  text: 'Ver Ubicación',
+                  icon: Icons.map_rounded,
+                  backgroundColor: child.hasActiveAlert ? AppColors.danger : AppColors.primary,
+                  textColor: Colors.white,
+                  onPressed: onViewLocation,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                  onPressed: onViewDetails,
+                  icon: const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+                  label: const Text(
+                    'Ver Detalle',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

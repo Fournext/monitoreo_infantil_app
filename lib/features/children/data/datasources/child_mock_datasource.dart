@@ -1,42 +1,43 @@
+import '../../domain/entities/child.dart';
 import '../models/child_model.dart';
 
 class ChildMockDatasource {
   final List<ChildModel> _availableChildren = [
-    ChildModel(
-      id: '1',
-      code: 'NIN-8F42K',
+    const ChildModel(
+      childCode: 'NIN-8F42K',
+      childName: 'Mateo Vargas',
       daycareCode: 'GUA-SCZ-001',
-      fullName: 'Mateo Vargas',
-      age: 5,
-      status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 100)),
-    ),
-    ChildModel(
-      id: '2',
-      code: 'NIN-3P91A',
-      daycareCode: 'GUA-SCZ-001',
-      fullName: 'Luciana Rojas',
-      age: 4,
-      status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 90)),
-    ),
-    ChildModel(
-      id: '3',
-      code: 'NIN-7M22B',
-      daycareCode: 'GUA-SCZ-002',
-      fullName: 'Diego Suárez',
+      daycareName: 'Guardería Los Pinos',
       age: 3,
-      status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 80)),
+      monitoringStatus: ChildMonitoringStatus.insideArea,
+      hasActiveAlert: false,
     ),
-    ChildModel(
-      id: '4',
-      code: 'NIN-5T10C',
-      daycareCode: 'GUA-SCZ-003',
-      fullName: 'Camila Méndez',
+    const ChildModel(
+      childCode: 'NIN-3P91A',
+      childName: 'Luciana Rojas',
+      daycareCode: 'GUA-SCZ-001',
+      daycareName: 'Guardería Los Pinos',
+      age: 4,
+      monitoringStatus: ChildMonitoringStatus.insideArea,
+      hasActiveAlert: false,
+    ),
+    const ChildModel(
+      childCode: 'NIN-7M22B',
+      childName: 'Diego Suárez',
+      daycareCode: 'GUA-SCZ-002',
+      daycareName: 'Guardería Mi Segundo Hogar',
       age: 5,
-      status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 70)),
+      monitoringStatus: ChildMonitoringStatus.outsideArea,
+      hasActiveAlert: true,
+    ),
+    const ChildModel(
+      childCode: 'NIN-5T10C',
+      childName: 'Camila Méndez',
+      daycareCode: 'GUA-SCZ-003',
+      age: 4,
+      daycareName: 'Kinder San Mateo',
+      monitoringStatus: ChildMonitoringStatus.noSignal,
+      hasActiveAlert: false,
     ),
   ];
 

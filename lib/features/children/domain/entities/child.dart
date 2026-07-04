@@ -4,6 +4,7 @@ enum ChildMonitoringStatus {
   insideArea('INSIDE_AREA', 'Dentro del área'),
   outsideArea('OUTSIDE_AREA', 'Fuera del área'),
   noSignal('NO_SIGNAL', 'Sin señal'),
+  noLocation('NO_LOCATION', 'Sin información de ubicación'),
   unknown('UNKNOWN', 'Desconocido');
 
   final String code;
@@ -13,8 +14,9 @@ enum ChildMonitoringStatus {
 
   static ChildMonitoringStatus fromCode(String? code) {
     if (code == null) return ChildMonitoringStatus.unknown;
+    final normalized = code.trim().toUpperCase();
     for (final value in ChildMonitoringStatus.values) {
-      if (value.code == code.trim().toUpperCase()) {
+      if (value.code == normalized) {
         return value;
       }
     }
@@ -23,62 +25,54 @@ enum ChildMonitoringStatus {
 }
 
 class Child {
-  final String id;
-  final String code;
+  final String childCode;
+  final String childName;
   final String daycareCode;
-  final String fullName;
-  final int age;
-  final String status; // ACTIVE, INACTIVE, etc.
-  final String? photoUrl;
-  final DateTime createdAt;
-  
-  // Nuevos campos para monitoreo
+  final String daycareName;
   final ChildMonitoringStatus monitoringStatus;
-  final DateTime? lastLocationAt;
+  final int age;
   final bool hasActiveAlert;
+  final DateTime? lastLocationAt;
+
+  // Opcional para cache de telemetría local
   final LocationPoint? lastKnownLocation;
 
   const Child({
-    required this.id,
-    required this.code,
+    required this.childCode,
+    required this.childName,
     required this.daycareCode,
-    required this.fullName,
-    required this.age,
-    required this.status,
-    this.photoUrl,
-    required this.createdAt,
+    required this.daycareName,
     this.monitoringStatus = ChildMonitoringStatus.unknown,
-    this.lastLocationAt,
+    required this.age,
     this.hasActiveAlert = false,
+    this.lastLocationAt,
     this.lastKnownLocation,
   });
 
+  // Getters de compatibilidad con código anterior
+  String get code => childCode;
+  String get fullName => childName;
+
   Child copyWith({
-    String? id,
-    String? code,
+    String? childCode,
+    String? childName,
     String? daycareCode,
-    String? fullName,
-    int? age,
-    String? status,
-    String? photoUrl,
-    DateTime? createdAt,
+    String? daycareName,
     ChildMonitoringStatus? monitoringStatus,
-    DateTime? lastLocationAt,
+    int? age,
     bool? hasActiveAlert,
+    DateTime? lastLocationAt,
     LocationPoint? lastKnownLocation,
   }) {
     return Child(
-      id: id ?? this.id,
-      code: code ?? this.code,
+      childCode: childCode ?? this.childCode,
+      childName: childName ?? this.childName,
       daycareCode: daycareCode ?? this.daycareCode,
-      fullName: fullName ?? this.fullName,
-      age: age ?? this.age,
-      status: status ?? this.status,
-      photoUrl: photoUrl ?? this.photoUrl,
-      createdAt: createdAt ?? this.createdAt,
+      daycareName: daycareName ?? this.daycareName,
       monitoringStatus: monitoringStatus ?? this.monitoringStatus,
-      lastLocationAt: lastLocationAt ?? this.lastLocationAt,
+      age: age ?? this.age,
       hasActiveAlert: hasActiveAlert ?? this.hasActiveAlert,
+      lastLocationAt: lastLocationAt ?? this.lastLocationAt,
       lastKnownLocation: lastKnownLocation ?? this.lastKnownLocation,
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/change_pin_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/notifications/presentation/screens/notification_detail_screen.dart';
@@ -11,7 +13,6 @@ import '../../features/daycares/presentation/screens/daycare_detail_screen.dart'
 import '../../features/children/presentation/screens/children_list_screen.dart';
 import '../../features/children/presentation/screens/add_child_screen.dart';
 import '../../features/children/presentation/screens/child_detail_screen.dart';
-import '../../features/children/presentation/screens/select_child_screen.dart';
 import '../../features/locations/presentation/screens/child_live_map_screen.dart';
 
 class AppRouter {
@@ -29,6 +30,14 @@ class AppRouter {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/change-pin',
+        builder: (context, state) => const ChangePinScreen(),
+      ),
+      GoRoute(
         path: '/home',
         builder: (context, state) => const HomeScreen(),
       ),
@@ -41,6 +50,21 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: '/notifications',
+        builder: (context, state) {
+          final daycareCode = state.uri.queryParameters['daycareCode'];
+          final childCode = state.uri.queryParameters['childCode'];
+          return NotificationHistoryScreen(daycareCode: daycareCode, childCode: childCode);
+        },
+      ),
+      GoRoute(
+        path: '/notifications/:alertCode',
+        builder: (context, state) {
+          final alertCode = state.pathParameters['alertCode'] ?? '';
+          return NotificationDetailScreen(alertId: alertCode);
+        },
+      ),
+      GoRoute(
         path: '/detail/:id',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
@@ -49,6 +73,10 @@ class AppRouter {
       ),
       GoRoute(
         path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/device',
         builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
@@ -80,10 +108,7 @@ class AppRouter {
           return AddChildScreen(preselectedDaycareCode: daycareCode);
         },
       ),
-      GoRoute(
-        path: '/children/select',
-        builder: (context, state) => const SelectChildScreen(),
-      ),
+
       GoRoute(
         path: '/children/:code',
         builder: (context, state) {

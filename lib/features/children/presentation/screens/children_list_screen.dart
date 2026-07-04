@@ -34,12 +34,7 @@ class _ChildrenListScreenState extends ConsumerState<ChildrenListScreen> {
   Widget build(BuildContext context) {
     final childrenListAsync = ref.watch(childListProvider);
     final daycareListAsync = ref.watch(daycareListProvider);
-    final activeChildAsync = ref.watch(activeChildProvider);
 
-    final activeChildCode = activeChildAsync.maybeWhen(
-      data: (child) => child?.code,
-      orElse: () => null,
-    );
 
     return Scaffold(
       appBar: AppBar(
@@ -152,19 +147,8 @@ class _ChildrenListScreenState extends ConsumerState<ChildrenListScreen> {
                           return ChildCard(
                             child: child,
                             daycareName: name,
-                            isActive: child.code == activeChildCode,
                             onTap: () {
                               context.push('/children/${child.code}');
-                            },
-                            onSelectActive: () {
-                              ref.read(activeChildProvider.notifier).selectChild(child.code);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Niño activo cambiado a ${child.fullName}'),
-                                  backgroundColor: AppColors.success,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
                             },
                           );
                         },

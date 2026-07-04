@@ -6,6 +6,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/custom_card.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -129,6 +130,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final isAuthorized = _permissionStatus.contains('Autorizado');
+    final authState = ref.watch(authStateProvider);
+    final guardian = authState.guardian;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración del Dispositivo')),
@@ -151,14 +154,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Mamá de Mateo', style: AppTextStyles.titleMedium),
-                        SizedBox(height: 2),
                         Text(
-                          'Tutor Principal',
+                          guardian?.fullName ?? 'Cargando tutor...',
+                          style: AppTextStyles.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          guardian != null ? 'Código: ${guardian.code}' : 'Tutor Principal',
                           style: AppTextStyles.bodyMedium,
                         ),
                       ],
@@ -308,7 +314,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'En la siguiente etapa, este token se enviará al servidor central del SIG mediante la API REST (DioClient) al iniciar sesión, permitiendo vincular el dispositivo del tutor al rastreador GPS del niño.',
+                    'Este token se registra automáticamente en el servidor al iniciar sesión, permitiendo recibir alertas instantáneas si su hijo/a sale del área delimitada por el geocerca.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,

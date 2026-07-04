@@ -59,8 +59,6 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
           .read(childListProvider.notifier)
           .addChild(code, _selectedDaycareCode!);
 
-      // Actualizar el niño activo si corresponde
-      await ref.read(activeChildProvider.notifier).loadActiveChild();
 
       if (!mounted) return;
 

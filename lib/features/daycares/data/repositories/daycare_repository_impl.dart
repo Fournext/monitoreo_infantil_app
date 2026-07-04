@@ -1,67 +1,45 @@
-import 'dart:convert';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/storage/local_storage_service.dart';
+import '../../../../core/constants/api_routes.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../domain/entities/daycare.dart';
 import '../../domain/repositories/daycare_repository.dart';
-import '../datasources/daycare_mock_datasource.dart';
 import '../models/daycare_model.dart';
 
 class DaycareRepositoryImpl implements DaycareRepository {
-  final LocalStorageService _localStorageService;
-  final DaycareMockDatasource _mockDatasource;
+  final DioClient _dioClient;
 
-  DaycareRepositoryImpl(this._localStorageService, this._mockDatasource);
+  DaycareRepositoryImpl(this._dioClient);
 
   @override
   Future<List<Daycare>> getLinkedDaycares() async {
-    final list = _localStorageService.getStringList(AppConstants.keyLinkedDaycares);
-    if (list == null) {
+    try {
+      final response = await _dioClient.get(ApiRoutes.myDaycares);
+      if (response.statusCode == 200) {
+        final List<dynamic> list = response.data;
+        return list.map((item) => DaycareModel.fromJson(item as Map<String, dynamic>)).toList();
+      }
       return [];
+    } catch (e) {
+      throw Exception('Error al obtener las guarderías vinculadas: $e');
     }
-    return list.map((item) {
-      final json = jsonDecode(item) as Map<String, dynamic>;
-      return DaycareModel.fromJson(json);
-    }).toList();
-  }
-
-  @override
-  Future<Daycare> addDaycareByCode(String code) async {
-    final normalizedCode = code.trim().toUpperCase();
-    
-    // 1. Simular consulta al servidor
-    final daycareModel = await _mockDatasource.getDaycareByCode(normalizedCode);
-    if (daycareModel == null) {
-      throw Exception('El código de guardería "$normalizedCode" no existe en el sistema.');
-    }
-
-    // 2. Leer vinculaciones existentes
-    final linked = await getLinkedDaycares();
-    final exists = linked.any((element) => element.code == normalizedCode);
-    if (exists) {
-      throw Exception('Esta guardería ya se encuentra vinculada.');
-    }
-
-    // 3. Registrar vinculación
-    final model = DaycareModel.fromEntity(daycareModel);
-    linked.add(model);
-    
-    final serialized = linked.map((e) {
-      final m = DaycareModel.fromEntity(e);
-      return jsonEncode(m.toJson());
-    }).toList();
-    
-    await _localStorageService.setStringList(AppConstants.keyLinkedDaycares, serialized);
-    return model;
   }
 
   @override
   Future<Daycare?> getDaycareDetail(String code) async {
-    final linked = await getLinkedDaycares();
     try {
-      return linked.firstWhere((element) => element.code == code);
+      final daycares = await getLinkedDaycares();
+      final index = daycares.indexWhere((element) => element.code == code);
+      if (index != -1) {
+        return daycares[index];
+      }
+      return null;
     } catch (_) {
-      // Si no la tiene vinculada, intentamos buscarla en la base global
-      return await _mockDatasource.getDaycareByCode(code);
+      return null;
     }
+  }
+
+  @override
+  Future<Daycare> addDaycareByCode(String code) async {
+    // Vínculos se manejan por backend admin, no por la app de tutor.
+    throw UnimplementedError('La vinculación manual de guarderías no está disponible desde la app de tutores.');
   }
 }

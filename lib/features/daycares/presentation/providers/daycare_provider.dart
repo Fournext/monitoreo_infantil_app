@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/daycare_mock_datasource.dart';
 import '../../data/repositories/daycare_repository_impl.dart';
 import '../../domain/entities/daycare.dart';
@@ -6,16 +7,14 @@ import '../../domain/repositories/daycare_repository.dart';
 import '../../domain/usecases/add_daycare_by_code_usecase.dart';
 import '../../domain/usecases/get_daycare_detail_usecase.dart';
 import '../../domain/usecases/get_daycares_usecase.dart';
-import '../../../notifications/presentation/providers/notification_provider.dart';
 
 final daycareMockDatasourceProvider = Provider<DaycareMockDatasource>((ref) {
   return DaycareMockDatasource();
 });
 
 final daycareRepositoryProvider = Provider<DaycareRepository>((ref) {
-  final localStorage = ref.watch(localStorageServiceProvider);
-  final mockDatasource = ref.watch(daycareMockDatasourceProvider);
-  return DaycareRepositoryImpl(localStorage, mockDatasource);
+  final dioClient = ref.watch(dioClientProvider);
+  return DaycareRepositoryImpl(dioClient);
 });
 
 final getDaycaresUseCaseProvider = Provider<GetDaycaresUseCase>((ref) {

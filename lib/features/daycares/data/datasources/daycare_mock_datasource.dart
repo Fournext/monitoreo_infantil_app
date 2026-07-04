@@ -3,28 +3,22 @@ import '../models/daycare_model.dart';
 class DaycareMockDatasource {
   final List<DaycareModel> _availableDaycares = [
     DaycareModel(
-      id: '1',
       code: 'GUA-SCZ-001',
       name: 'Guardería Los Pinos',
       address: 'Santa Cruz de la Sierra, Av. Las Lomas #450',
       status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 100)),
     ),
     DaycareModel(
-      id: '2',
       code: 'GUA-SCZ-002',
       name: 'Guardería Mi Segundo Hogar',
       address: 'Santa Cruz de la Sierra, Calle Los Claveles #120',
       status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 90)),
     ),
     DaycareModel(
-      id: '3',
       code: 'GUA-SCZ-003',
       name: 'Kinder San Mateo',
       address: 'Santa Cruz de la Sierra, Barrio Equipetrol, Calle 5',
       status: 'ACTIVE',
-      createdAt: DateTime.now().subtract(const Duration(days: 80)),
     ),
   ];
 

@@ -1,14 +1,19 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
+import '../../../../core/constants/api_routes.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../domain/entities/location_point.dart';
 import '../../domain/repositories/location_repository.dart';
 import '../datasources/location_mock_datasource.dart';
 import '../datasources/location_websocket_datasource.dart';
+import '../models/location_point_model.dart';
 
 class LocationRepositoryImpl implements LocationRepository {
   final LocationWebSocketDataSource _webSocketDataSource;
   final LocationMockDataSource _mockDataSource;
+  final DioClient _dioClient;
 
-  LocationRepositoryImpl(this._webSocketDataSource, this._mockDataSource);
+  LocationRepositoryImpl(this._webSocketDataSource, this._mockDataSource, this._dioClient);
 
   @override
   Stream<LocationPoint> watchChildLocation(String childCode, String daycareCode) {
@@ -66,7 +71,20 @@ class LocationRepositoryImpl implements LocationRepository {
 
   @override
   Future<LocationPoint?> getLastKnownLocation(String childCode) async {
-    // Por el momento, retornamos null y dejamos que el stream provea la ubicación inicial.
-    return null;
+    try {
+      final response = await _dioClient.get(ApiRoutes.lastLocation(childCode));
+      if (response.statusCode == 200) {
+        return LocationPointModel.fromJson(response.data as Map<String, dynamic>);
+      }
+      return null;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        // No hay ubicación previa registrada para este niño, es normal.
+        return null;
+      }
+      rethrow;
+    } catch (e) {
+      return null;
+    }
   }
 }

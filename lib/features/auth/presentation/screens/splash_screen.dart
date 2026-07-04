@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../presentation/providers/auth_provider.dart';
+import '../../../devices/presentation/providers/device_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -36,7 +38,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     // 1. Esperar al menos 2 segundos para dar tiempo a la animación
     final minDelay = Future.delayed(const Duration(seconds: 2));
     
-    // 2. Inicializar los servicios de Firebase Cloud Messaging
+    // 2. Inicializar los servicios de Firebase Cloud Messaging y registrar token FCM si corresponde
     final initFirebase = Future(() async {
       try {
         final fcmService = ref.read(firebaseMessagingServiceProvider);
@@ -46,22 +48,47 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
         await fcmService.requestPermissions();
         
         // Pre-cargar el token FCM
-        await fcmService.getFcmToken();
+        final token = await fcmService.getFcmToken();
+        
+        // Si hay una sesión activa, registrar el token FCM en el servidor
+        final hasSession = await ref.read(authRepositoryProvider).hasSession();
+        if (hasSession && token != null) {
+          final registerFcmTokenUseCase = ref.read(registerFcmTokenUseCaseProvider);
+          await registerFcmTokenUseCase.execute(
+            fcmToken: token,
+            platform: 'android',
+            deviceIdentifier: 'device-123',
+          );
+        }
       } catch (e) {
         // ignore: avoid_print
-        print('[SplashScreen Init Error] $e');
+        print('[SplashScreen FCM Init Warning] $e');
       }
     });
 
     // 3. Pre-cargar el historial de notificaciones desde el repositorio
-    final initNotifications = ref.read(notificationHistoryProvider.notifier).loadNotifications();
+    final initNotifications = Future(() async {
+      try {
+        await ref.read(notificationHistoryProvider.notifier).loadNotifications();
+      } catch (_) {}
+    });
+
+    // 4. Verificar sesión del tutor
+    final initSession = ref.read(authStateProvider.notifier).checkSession();
 
     // Esperar a que todo se complete
-    await Future.wait([minDelay, initFirebase, initNotifications]);
+    await Future.wait([minDelay, initFirebase, initNotifications, initSession]);
 
-    // Redirigir al Home
+    // Redirigir según el estado obtenido
     if (mounted) {
-      context.go('/home');
+      final authState = ref.read(authStateProvider);
+      if (authState.status == AuthStatus.authenticated) {
+        context.go('/home');
+      } else if (authState.status == AuthStatus.mustChangePin) {
+        context.go('/change-pin');
+      } else {
+        context.go('/login');
+      }
     }
   }
 

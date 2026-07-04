@@ -1,12 +1,27 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config/app_config.dart';
+import '../storage/secure_storage_service.dart';
+import 'auth_interceptor.dart';
+
+// Provider para SecureStorageService
+final secureStorageServiceProvider = Provider<SecureStorageService>((ref) {
+  return SecureStorageService();
+});
+
+// Provider para DioClient
+final dioClientProvider = Provider<DioClient>((ref) {
+  final secureStorage = ref.watch(secureStorageServiceProvider);
+  return DioClient(secureStorage);
+});
 
 class DioClient {
   final Dio _dio;
 
-  DioClient({String? baseUrl})
+  DioClient(SecureStorageService secureStorage)
       : _dio = Dio(
           BaseOptions(
-            baseUrl: baseUrl ?? 'https://api.monitoreoinfantil.example.com/v1',
+            baseUrl: AppConfig.instance.baseUrl,
             connectTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 15),
             responseType: ResponseType.json,
@@ -16,6 +31,7 @@ class DioClient {
             },
           ),
         ) {
+    _dio.interceptors.add(AuthInterceptor(secureStorage));
     _dio.interceptors.add(LogInterceptor(
       requestBody: true,
       responseBody: true,
@@ -26,7 +42,6 @@ class DioClient {
   Dio get dio => _dio;
 
   void _log(String message) {
-    // Aquí se puede usar un logger personalizado más adelante
     // ignore: avoid_print
     print('[DioClient] $message');
   }
@@ -79,6 +94,26 @@ class DioClient {
   }) async {
     try {
       return await _dio.put<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+      );
+    } on DioException {
+      rethrow;
+    }
+  }
+
+  Future<Response<T>> patch<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      return await _dio.patch<T>(
         path,
         data: data,
         queryParameters: queryParameters,

@@ -2,29 +2,29 @@ import '../../domain/entities/location_point.dart';
 
 class LocationPointModel extends LocationPoint {
   const LocationPointModel({
-    required super.id,
     required super.childCode,
+    required super.childName,
     required super.daycareCode,
+    required super.daycareName,
     required super.latitude,
     required super.longitude,
     required super.accuracy,
-    super.speed,
-    super.heading,
     required super.isInsideArea,
+    required super.monitoringStatus,
     required super.receivedAt,
   });
 
   factory LocationPointModel.fromJson(Map<String, dynamic> json) {
     return LocationPointModel(
-      id: json['id'] ?? json['loc_id'] ?? '',
       childCode: json['child_code'] ?? json['childCode'] ?? '',
+      childName: json['child_name'] ?? json['childName'] ?? '',
       daycareCode: json['daycare_code'] ?? json['daycareCode'] ?? '',
-      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
-      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
-      accuracy: (json['accuracy'] as num?)?.toDouble() ?? 0.0,
-      speed: (json['speed'] as num?)?.toDouble(),
-      heading: (json['heading'] as num?)?.toDouble(),
+      daycareName: json['daycare_name'] ?? json['daycareName'] ?? '',
+      latitude: json['latitude'] is num ? (json['latitude'] as num).toDouble() : double.parse(json['latitude'].toString()),
+      longitude: json['longitude'] is num ? (json['longitude'] as num).toDouble() : double.parse(json['longitude'].toString()),
+      accuracy: json['accuracy'] is num ? (json['accuracy'] as num).toDouble() : double.parse(json['accuracy']?.toString() ?? '0.0'),
       isInsideArea: json['is_inside_area'] ?? json['isInsideArea'] ?? true,
+      monitoringStatus: json['monitoring_status'] ?? json['monitoringStatus'] ?? 'INSIDE_AREA',
       receivedAt: json['received_at'] != null
           ? DateTime.tryParse(json['received_at']) ?? DateTime.now()
           : (json['receivedAt'] != null
@@ -35,30 +35,30 @@ class LocationPointModel extends LocationPoint {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
       'child_code': childCode,
+      'child_name': childName,
       'daycare_code': daycareCode,
+      'daycare_name': daycareName,
       'latitude': latitude,
       'longitude': longitude,
       'accuracy': accuracy,
-      'speed': speed,
-      'heading': heading,
       'is_inside_area': isInsideArea,
+      'monitoring_status': monitoringStatus,
       'received_at': receivedAt.toIso8601String(),
     };
   }
 
   factory LocationPointModel.fromEntity(LocationPoint entity) {
     return LocationPointModel(
-      id: entity.id,
       childCode: entity.childCode,
+      childName: entity.childName,
       daycareCode: entity.daycareCode,
+      daycareName: entity.daycareName,
       latitude: entity.latitude,
       longitude: entity.longitude,
       accuracy: entity.accuracy,
-      speed: entity.speed,
-      heading: entity.heading,
       isInsideArea: entity.isInsideArea,
+      monitoringStatus: entity.monitoringStatus,
       receivedAt: entity.receivedAt,
     );
   }

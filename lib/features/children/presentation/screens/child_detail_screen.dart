@@ -9,20 +9,17 @@ import '../../../daycares/presentation/providers/daycare_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../notifications/presentation/widgets/alert_card.dart';
 import '../providers/child_provider.dart';
+import '../../domain/entities/child.dart';
 
 class ChildDetailScreen extends ConsumerWidget {
   final String childCode;
 
-  const ChildDetailScreen({
-    super.key,
-    required this.childCode,
-  });
+  const ChildDetailScreen({super.key, required this.childCode});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenListAsync = ref.watch(childListProvider);
     final daycareListAsync = ref.watch(daycareListProvider);
-    final activeChildAsync = ref.watch(activeChildProvider);
 
     return childrenListAsync.when(
       data: (children) {
@@ -34,24 +31,16 @@ class ChildDetailScreen extends ConsumerWidget {
 
         // Buscar guardería del niño
         final daycare = daycareListAsync.maybeWhen(
-          data: (daycares) => daycares.where((d) => d.code == child.daycareCode).firstOrNull,
+          data: (daycares) =>
+              daycares.where((d) => d.code == child.daycareCode).firstOrNull,
           orElse: () => null,
         );
         final String daycareName = daycare?.name ?? child.daycareCode;
 
-        // Validar si es el niño activo
-        final isActive = activeChildAsync.maybeWhen(
-          data: (active) => active?.code == child.code,
-          orElse: () => false,
-        );
-
         // Obtener alertas filtradas por este niño
         final alertsAsync = ref.watch(notificationsByChildProvider(child.code));
-
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Detalle del Niño'),
-          ),
+          appBar: AppBar(title: const Text('Detalle del Niño')),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20.0),
             child: Column(
@@ -59,22 +48,21 @@ class ChildDetailScreen extends ConsumerWidget {
               children: [
                 // Cabecera Ficha Niño
                 CustomCard(
-                  borderSide: isActive 
-                      ? const BorderSide(color: AppColors.primary, width: 2) 
-                      : const BorderSide(color: AppColors.border, width: 1),
+                  borderSide: const BorderSide(
+                    color: AppColors.border,
+                    width: 1,
+                  ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isActive 
-                              ? AppColors.primary.withOpacity(0.12) 
-                              : AppColors.textSecondary.withOpacity(0.08),
+                          color: AppColors.textSecondary.withOpacity(0.08),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.face_rounded, 
-                          color: isActive ? AppColors.primary : AppColors.textSecondary, 
+                        child: const Icon(
+                          Icons.face_rounded,
+                          color: AppColors.textSecondary,
                           size: 40,
                         ),
                       ),
@@ -85,12 +73,16 @@ class ChildDetailScreen extends ConsumerWidget {
                           children: [
                             Text(
                               child.fullName,
-                              style: AppTextStyles.titleLarge.copyWith(fontWeight: FontWeight.bold),
+                              style: AppTextStyles.titleLarge.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Código: ${child.code}',
-                              style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -101,23 +93,35 @@ class ChildDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
 
                 // Información Detallada
-                const Text(
-                  'Datos Generales',
-                  style: AppTextStyles.titleMedium,
-                ),
+                const Text('Datos Generales', style: AppTextStyles.titleMedium),
                 const SizedBox(height: 8),
                 CustomCard(
                   child: Column(
                     children: [
-                      _buildDetailRow(Icons.cake_rounded, 'Edad', '${child.age} años'),
-                      const Divider(height: 24, color: AppColors.border),
-                      _buildDetailRow(Icons.home_work_rounded, 'Guardería', daycareName),
+                      _buildDetailRow(
+                        Icons.cake_rounded,
+                        'Edad',
+                        '${child.age} años',
+                      ),
                       const Divider(height: 24, color: AppColors.border),
                       _buildDetailRow(
-                        Icons.radar_rounded, 
-                        'Estado de Monitoreo', 
-                        isActive ? 'Activo en pantalla principal' : 'En segundo plano',
-                        valueColor: isActive ? AppColors.success : AppColors.textSecondary,
+                        Icons.home_work_rounded,
+                        'Guardería',
+                        daycareName,
+                      ),
+                      const Divider(height: 24, color: AppColors.border),
+                      _buildDetailRow(
+                        Icons.radar_rounded,
+                        'Estado de Monitoreo',
+                        child.monitoringStatus.label,
+                        valueColor:
+                            child.monitoringStatus ==
+                                ChildMonitoringStatus.insideArea
+                            ? AppColors.success
+                            : child.monitoringStatus ==
+                                  ChildMonitoringStatus.outsideArea
+                            ? AppColors.danger
+                            : AppColors.textSecondary,
                       ),
                     ],
                   ),
@@ -136,7 +140,10 @@ class ChildDetailScreen extends ConsumerWidget {
                       onPressed: () {
                         context.push('/history?childCode=$childCode');
                       },
-                      child: const Text('Ver Todo', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        'Ver Todo',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -163,7 +170,8 @@ class ChildDetailScreen extends ConsumerWidget {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: recentAlerts.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final alert = recentAlerts[index];
                         return AlertCard(
@@ -186,25 +194,6 @@ class ChildDetailScreen extends ConsumerWidget {
 
                 const SizedBox(height: 36),
 
-                // Acciones
-                if (!isActive) ...[
-                  CustomButton(
-                    text: 'Activar para Monitoreo Principal',
-                    icon: Icons.play_circle_filled_rounded,
-                    backgroundColor: AppColors.success,
-                    onPressed: () {
-                      ref.read(activeChildProvider.notifier).selectChild(child.code);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Monitoreo activo enfocado en ${child.fullName}'),
-                          backgroundColor: AppColors.success,
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 CustomButton(
                   text: 'Volver a la Lista',
                   backgroundColor: AppColors.primary.withOpacity(0.08),
@@ -218,9 +207,8 @@ class ChildDetailScreen extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
         appBar: AppBar(title: const Text('Error')),
         body: Center(
@@ -237,7 +225,12 @@ class ChildDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDetailRow(IconData icon, String label, String value, {Color? valueColor}) {
+  Widget _buildDetailRow(
+    IconData icon,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -249,7 +242,9 @@ class ChildDetailScreen extends ConsumerWidget {
             children: [
               Text(
                 label,
-                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
+                style: AppTextStyles.caption.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 2),
               Text(

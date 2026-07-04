@@ -40,12 +40,16 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
   Widget build(BuildContext context) {
     // Escuchar el flujo de ubicación en tiempo real
     final locationAsync = ref.watch(childLocationStreamProvider(widget.childCode));
+    final restLocationAsync = ref.watch(lastKnownLocationRESTProvider(widget.childCode));
     final status = ref.watch(webSocketStatusProvider(widget.childCode));
 
-    // Obtener la última ubicación de forma reactiva
+    // Obtener la última ubicación de forma reactiva, con fallback a REST
     final lastLocation = locationAsync.maybeWhen(
       data: (loc) => loc,
-      orElse: () => null,
+      orElse: () => restLocationAsync.maybeWhen(
+        data: (loc) => loc,
+        orElse: () => null,
+      ),
     );
 
     // Centrar automáticamente en la primera emisión de coordenadas
