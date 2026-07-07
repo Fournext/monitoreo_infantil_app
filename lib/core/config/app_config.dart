@@ -9,4 +9,8 @@ class AppConfig {
   AppConfig._internal()
       : baseUrl = Environment.baseUrl,
         websocketBaseUrl = Environment.websocketBaseUrl;
+
+  String getWebSocketUrl(String childCode, String token) {
+    return '$websocketBaseUrl/ws/guardians/me/children/$childCode/live-location?token=$token';
+  }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
-import '../../data/datasources/location_mock_datasource.dart';
 import '../../data/datasources/location_websocket_datasource.dart';
 import '../../data/repositories/location_repository_impl.dart';
 import '../../domain/entities/location_point.dart';
@@ -14,15 +13,10 @@ final locationWebSocketDataSourceProvider = Provider<LocationWebSocketDataSource
   return LocationWebSocketDataSource(secureStorage);
 });
 
-final locationMockDataSourceProvider = Provider<LocationMockDataSource>((ref) {
-  return LocationMockDataSource();
-});
-
 final locationRepositoryProvider = Provider<LocationRepository>((ref) {
   final wsSource = ref.watch(locationWebSocketDataSourceProvider);
-  final mockSource = ref.watch(locationMockDataSourceProvider);
   final dioClient = ref.watch(dioClientProvider);
-  return LocationRepositoryImpl(wsSource, mockSource, dioClient);
+  return LocationRepositoryImpl(wsSource, dioClient);
 });
 
 final getLastChildLocationUseCaseProvider = Provider<GetLastChildLocationUseCase>((ref) {
@@ -37,7 +31,7 @@ final watchChildLocationUseCaseProvider = Provider<WatchChildLocationUseCase>((r
 
 /// Provee el Stream de ubicaciones en tiempo real para un niño específico.
 /// Resuelve automáticamente el código de guardería buscando en la lista de vinculados.
-final childLocationStreamProvider = StreamProvider.family<LocationPoint, String>((ref, childCode) {
+final childLocationStreamProvider = StreamProvider.autoDispose.family<LocationPoint, String>((ref, childCode) {
   final childListAsync = ref.watch(childListProvider);
   
   // Buscar el niño para obtener su daycareCode
@@ -61,7 +55,7 @@ final childLocationStreamProvider = StreamProvider.family<LocationPoint, String>
 });
 
 /// Provee la última ubicación conocida del niño derivada del stream de telemetría.
-final lastChildLocationProvider = Provider.family<LocationPoint?, String>((ref, childCode) {
+final lastChildLocationProvider = Provider.autoDispose.family<LocationPoint?, String>((ref, childCode) {
   final streamAsync = ref.watch(childLocationStreamProvider(childCode));
   return streamAsync.maybeWhen(
     data: (loc) => loc,
@@ -70,7 +64,7 @@ final lastChildLocationProvider = Provider.family<LocationPoint?, String>((ref, 
 });
 
 /// Provee la última ubicación conocida del niño obtenida mediante REST (antes del WS).
-final lastKnownLocationRESTProvider = FutureProvider.family<LocationPoint?, String>((ref, childCode) async {
+final lastKnownLocationRESTProvider = FutureProvider.autoDispose.family<LocationPoint?, String>((ref, childCode) async {
   final useCase = ref.watch(getLastChildLocationUseCaseProvider);
   return await useCase.execute(childCode);
 });
@@ -86,7 +80,7 @@ enum ConnectionStatus {
 }
 
 /// Provee el estado de conexión del WebSocket/Mock en base al flujo del Stream.
-final webSocketStatusProvider = Provider.family<ConnectionStatus, String>((ref, childCode) {
+final webSocketStatusProvider = Provider.autoDispose.family<ConnectionStatus, String>((ref, childCode) {
   final streamAsync = ref.watch(childLocationStreamProvider(childCode));
   return streamAsync.when(
     data: (loc) {

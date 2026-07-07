@@ -61,8 +61,13 @@ class NotificationNotifier extends StateNotifier<AsyncValue<List<AlertNotificati
 
   Future<void> addNotification(AlertNotification notification) async {
     final currentList = state.value ?? [];
-    // Evitar duplicados
-    if (currentList.any((e) => e.alertId == notification.alertId)) return;
+    if (currentList.any((e) =>
+        (e.id.isNotEmpty && e.id == notification.id) ||
+        (e.alertCode.isNotEmpty && e.alertCode == notification.alertCode) ||
+        (e.id.isNotEmpty && e.id == notification.alertCode) ||
+        (notification.id.isNotEmpty && e.alertCode == notification.id))) {
+      return;
+    }
     
     await _repository.saveNotification(notification);
     state = AsyncValue.data([notification, ...currentList]);
@@ -72,7 +77,7 @@ class NotificationNotifier extends StateNotifier<AsyncValue<List<AlertNotificati
     await _repository.markAsRead(alertId);
     final currentList = state.value ?? [];
     state = AsyncValue.data(
-      currentList.map((e) => e.alertId == alertId ? e.copyWith(status: 'READ') : e).toList(),
+      currentList.map((e) => (e.id == alertId || e.alertCode == alertId) ? e.copyWith(status: 'READ') : e).toList(),
     );
   }
 
@@ -80,7 +85,7 @@ class NotificationNotifier extends StateNotifier<AsyncValue<List<AlertNotificati
     await _repository.markAsResolved(alertId);
     final currentList = state.value ?? [];
     state = AsyncValue.data(
-      currentList.map((e) => e.alertId == alertId ? e.copyWith(status: 'RESOLVED') : e).toList(),
+      currentList.map((e) => (e.id == alertId || e.alertCode == alertId) ? e.copyWith(status: 'RESOLVED') : e).toList(),
     );
   }
 

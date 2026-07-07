@@ -1,4 +1,5 @@
 class AlertNotification {
+  final String id;
   final String alertCode;
   final String childCode;
   final String childName;
@@ -12,6 +13,7 @@ class AlertNotification {
   final DateTime createdAt;
 
   const AlertNotification({
+    required this.id,
     required this.alertCode,
     required this.childCode,
     required this.childName,
@@ -26,9 +28,10 @@ class AlertNotification {
   });
 
   // Getters de compatibilidad con código anterior (que esperaba alertId)
-  String get alertId => alertCode;
+  String get alertId => id.isNotEmpty ? id : alertCode;
 
   AlertNotification copyWith({
+    String? id,
     String? alertCode,
     String? childCode,
     String? childName,
@@ -42,6 +45,7 @@ class AlertNotification {
     DateTime? createdAt,
   }) {
     return AlertNotification(
+      id: id ?? this.id,
       alertCode: alertCode ?? this.alertCode,
       childCode: childCode ?? this.childCode,
       childName: childName ?? this.childName,

@@ -1,3 +1,4 @@
+import 'package:latlong2/latlong.dart';
 import '../models/daycare_model.dart';
 
 class DaycareMockDatasource {
@@ -7,18 +8,39 @@ class DaycareMockDatasource {
       name: 'Guardería Los Pinos',
       address: 'Santa Cruz de la Sierra, Av. Las Lomas #450',
       status: 'ACTIVE',
+      area: [
+        LatLng(-17.7830, -63.1815),
+        LatLng(-17.7830, -63.1830),
+        LatLng(-17.7840, -63.1830),
+        LatLng(-17.7840, -63.1815),
+        LatLng(-17.7830, -63.1815),
+      ],
     ),
     DaycareModel(
       code: 'GUA-SCZ-002',
       name: 'Guardería Mi Segundo Hogar',
       address: 'Santa Cruz de la Sierra, Calle Los Claveles #120',
       status: 'ACTIVE',
+      area: [
+        LatLng(-17.7695, -63.1895),
+        LatLng(-17.7695, -63.1910),
+        LatLng(-17.7710, -63.1910),
+        LatLng(-17.7710, -63.1895),
+        LatLng(-17.7695, -63.1895),
+      ],
     ),
     DaycareModel(
       code: 'GUA-SCZ-003',
       name: 'Kinder San Mateo',
       address: 'Santa Cruz de la Sierra, Barrio Equipetrol, Calle 5',
       status: 'ACTIVE',
+      area: [
+        LatLng(-17.7895, -63.1695),
+        LatLng(-17.7895, -63.1710),
+        LatLng(-17.7910, -63.1710),
+        LatLng(-17.7910, -63.1695),
+        LatLng(-17.7895, -63.1695),
+      ],
     ),
   ];
 

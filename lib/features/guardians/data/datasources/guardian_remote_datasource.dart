@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/api_routes.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../auth/data/models/guardian_model.dart';
@@ -56,6 +59,15 @@ class GuardianRemoteDataSource {
         final data = response.data as Map<String, dynamic>;
         final List<dynamic> childrenList = data['children'] ?? [];
         final children = childrenList.map((item) => ChildModel.fromJson(item as Map<String, dynamic>)).toList();
+
+        // Guardar la lista de niños vinculados en el caché de SharedPreferences para validación de FCM
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final childrenJsonList = children.map((c) => jsonEncode(c.toJson())).toList();
+          await prefs.setStringList(AppConstants.keyLinkedChildren, childrenJsonList);
+        } catch (_) {
+          // Ignorar fallas al guardar en caché para no romper la carga principal
+        }
 
         return MonitoringSummary(
           totalChildren: data['total_children'] ?? 0,

@@ -12,23 +12,25 @@ class DateFormatter {
   }
 
   static String format(DateTime dateTime) {
-    final year = dateTime.year;
-    final month = _getMonthName(dateTime.month);
-    final day = dateTime.day.toString().padLeft(2, '0');
+    final localDateTime = dateTime.toLocal();
+    final year = localDateTime.year;
+    final month = _getMonthName(localDateTime.month);
+    final day = localDateTime.day.toString().padLeft(2, '0');
     
-    final hour24 = dateTime.hour;
+    final hour24 = localDateTime.hour;
     final period = hour24 >= 12 ? 'PM' : 'AM';
     final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final minute = localDateTime.minute.toString().padLeft(2, '0');
 
     return '$day de $month de $year, $hour12:$minute $period';
   }
 
   static String formatTime(DateTime dateTime) {
-    final hour24 = dateTime.hour;
+    final localDateTime = dateTime.toLocal();
+    final hour24 = localDateTime.hour;
     final period = hour24 >= 12 ? 'PM' : 'AM';
     final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final minute = localDateTime.minute.toString().padLeft(2, '0');
 
     return '$hour12:$minute $period';
   }

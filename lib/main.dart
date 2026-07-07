@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'app/app.dart';
 import 'app/router/app_router.dart';
 import 'core/storage/local_storage_service.dart';
@@ -12,6 +13,14 @@ import 'features/notifications/presentation/providers/notification_provider.dart
 void main() async {
   // Asegurar que los bindings de Flutter estén inicializados
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializar variables de entorno (.env)
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (e) {
+    // ignore: avoid_print
+    print('[DotEnv Warning] No se pudo cargar el archivo .env: $e');
+  }
 
   // 1. Inicializar Firebase de forma segura
   // Se incluye try-catch para permitir que el proyecto se ejecute y se pruebe de forma simulada

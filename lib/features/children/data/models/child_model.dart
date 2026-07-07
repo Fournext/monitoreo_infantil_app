@@ -14,13 +14,23 @@ class ChildModel extends Child {
     super.lastKnownLocation,
   });
 
+  static int _parseAge(dynamic val) {
+    if (val == null) return 0;
+    if (val is int) return val;
+    if (val is double) return val.toInt();
+    if (val is String) {
+      return int.tryParse(val) ?? (double.tryParse(val)?.toInt() ?? 0);
+    }
+    return 0;
+  }
+
   factory ChildModel.fromJson(Map<String, dynamic> json) {
     return ChildModel(
       childCode: json['child_code'] ?? json['childCode'] ?? '',
       childName: json['child_name'] ?? json['childName'] ?? '',
       daycareCode: json['daycare_code'] ?? json['daycareCode'] ?? '',
       daycareName: json['daycare_name'] ?? json['daycareName'] ?? '',
-      age: json['age'] ?? json['age'] ?? 0,
+      age: _parseAge(json['child_age'] ?? json['childAge'] ?? json['age']),
       monitoringStatus: ChildMonitoringStatus.fromCode(
         json['monitoring_status'] ?? json['monitoringStatus'],
       ),
@@ -49,7 +59,7 @@ class ChildModel extends Child {
       'child_name': childName,
       'daycare_code': daycareCode,
       'daycare_name': daycareName,
-      'age': age,
+      'child_age': age,
       'monitoring_status': monitoringStatus.code,
       'has_active_alert': hasActiveAlert,
       'last_location_at': lastLocationAt?.toIso8601String(),

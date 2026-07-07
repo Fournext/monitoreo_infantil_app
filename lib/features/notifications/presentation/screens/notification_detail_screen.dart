@@ -21,12 +21,53 @@ class NotificationDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScreen> {
+  bool _triedReload = false;
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
-    // Marcar automáticamente como leída al abrir los detalles
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(notificationHistoryProvider.notifier).markAsRead(widget.alertId);
+    _checkAndFetchAlert();
+  }
+
+  void _checkAndFetchAlert() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      final history = ref.read(notificationHistoryProvider);
+      bool found = false;
+      history.whenData((list) {
+        if (list.any((e) => e.id == widget.alertId || e.alertCode == widget.alertId)) {
+          found = true;
+        }
+      });
+
+      if (!found) {
+        setState(() {
+          _isLoading = true;
+        });
+        try {
+          await ref.read(notificationHistoryProvider.notifier).loadNotifications();
+        } catch (e) {
+          debugPrint('Error al recargar alertas: $e');
+        } finally {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _triedReload = true;
+            });
+          }
+        }
+      }
+
+      // Marcar automáticamente como leída al abrir los detalles
+      if (mounted) {
+        try {
+          await ref.read(notificationHistoryProvider.notifier).markAsRead(widget.alertId);
+        } catch (e) {
+          debugPrint('Error al marcar alerta como leída: $e');
+        }
+      }
     });
   }
 
@@ -40,10 +81,42 @@ class _NotificationDetailScreenState extends ConsumerState<NotificationDetailScr
       ),
       body: historyAsync.when(
         data: (list) {
-          final alert = list.firstWhere(
-            (element) => element.alertId == widget.alertId,
-            orElse: () => throw Exception('Alerta no encontrada'),
+          final alertIndex = list.indexWhere(
+            (element) => element.id == widget.alertId || element.alertCode == widget.alertId,
           );
+
+          if (alertIndex == -1) {
+            if (_isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (_triedReload) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.error_outline_rounded, size: 64, color: AppColors.danger),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No se pudo encontrar la alerta en el dispositivo.',
+                        style: AppTextStyles.bodyLarge.copyWith(color: AppColors.danger),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      CustomButton(
+                        text: 'Volver',
+                        onPressed: () => context.pop(),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final alert = list[alertIndex];
 
           final severityColor = _getSeverityColor(alert.severity);
           final severityIcon = _getSeverityIcon(alert.severity);

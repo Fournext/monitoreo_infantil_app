@@ -124,17 +124,26 @@ class FirebaseMessagingService {
   /// Retorna el Token FCM del dispositivo actual
   Future<String?> getFcmToken() async {
     try {
+      // ignore: avoid_print
+      print('[FCM Service] Solicitando token a Firebase...');
       final token = await _fcm.getToken();
+      // ignore: avoid_print
+      print('[FCM Service] Token recibido de Firebase: $token');
       if (token != null) {
         // Guardar localmente
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(AppConstants.keyFcmToken, token);
       }
       return token;
-    } catch (_) {
+    } catch (e) {
+      // ignore: avoid_print
+      print('[FCM Service Error] Error al obtener token de Firebase: $e');
       // Si falla, intentamos leer el que tenemos guardado localmente
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(AppConstants.keyFcmToken);
+      final cached = prefs.getString(AppConstants.keyFcmToken);
+      // ignore: avoid_print
+      print('[FCM Service] Usando token de caché local: $cached');
+      return cached;
     }
   }
 
@@ -168,6 +177,15 @@ class FirebaseMessagingService {
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
     final data = message.data;
     final notification = message.notification;
+
+    // ignore: avoid_print
+    print('[FCM Service] Notificación recibida en primer plano!');
+    // ignore: avoid_print
+    print('[FCM Service] ID Mensaje: ${message.messageId}');
+    // ignore: avoid_print
+    print('[FCM Service] Datos de payload: $data');
+    // ignore: avoid_print
+    print('[FCM Service] Título: ${notification?.title}, Cuerpo: ${notification?.body}');
 
     if (data.containsKey('alert_id')) {
       try {

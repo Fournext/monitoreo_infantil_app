@@ -2,6 +2,7 @@ import '../../domain/entities/alert_notification.dart';
 
 class AlertNotificationModel extends AlertNotification {
   const AlertNotificationModel({
+    required super.id,
     required super.alertCode,
     required super.childCode,
     required super.childName,
@@ -16,10 +17,13 @@ class AlertNotificationModel extends AlertNotification {
   });
 
   factory AlertNotificationModel.fromJson(Map<String, dynamic> json) {
-    // El backend REST retorna 'code', mientras que FCM retorna 'alert_id' o 'alertCode'
+    // El backend REST retorna 'id' y 'code'.
+    // FCM retorna 'alert_id' o 'alertCode' o 'alert_code'.
+    final idVal = json['id'] ?? json['alert_id'] ?? json['alertCode'] ?? json['alert_code'] ?? json['code'] ?? '';
     final alertCodeVal = json['code'] ?? json['alert_code'] ?? json['alert_id'] ?? json['alertCode'] ?? '';
     
     return AlertNotificationModel(
+      id: idVal.toString(),
       alertCode: alertCodeVal.toString(),
       childCode: json['child_code'] ?? json['childCode'] ?? '',
       childName: json['child_name'] ?? json['childName'] ?? '',
@@ -40,6 +44,7 @@ class AlertNotificationModel extends AlertNotification {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'alert_code': alertCode,
       'child_code': childCode,
       'child_name': childName,
@@ -59,8 +64,11 @@ class AlertNotificationModel extends AlertNotification {
     String? defaultTitle,
     String? defaultBody,
   }) {
+    final idVal = data['alert_id'] ?? data['id'] ?? data['alertCode'] ?? data['alert_code'] ?? '';
+    final alertCodeVal = data['alert_code'] ?? data['alertCode'] ?? data['alert_id'] ?? '';
     return AlertNotificationModel(
-      alertCode: data['alert_id'] ?? data['alert_code'] ?? data['alertCode'] ?? '',
+      id: idVal.toString(),
+      alertCode: alertCodeVal.toString(),
       childCode: data['child_code'] ?? '',
       childName: data['child_name'] ?? '',
       daycareCode: data['daycare_code'] ?? '',
@@ -78,6 +86,7 @@ class AlertNotificationModel extends AlertNotification {
 
   factory AlertNotificationModel.fromEntity(AlertNotification entity) {
     return AlertNotificationModel(
+      id: entity.id,
       alertCode: entity.alertCode,
       childCode: entity.childCode,
       childName: entity.childName,

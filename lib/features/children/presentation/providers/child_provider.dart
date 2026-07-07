@@ -88,7 +88,7 @@ final childHasActiveAlertProvider = Provider.family<bool, String>((
 });
 
 // Provee un niño vinculando dinámicamente sus campos de monitoreo en tiempo real
-final monitoredChildProvider = Provider.family<Child, Child>((ref, child) {
+final monitoredChildProvider = Provider.autoDispose.family<Child, Child>((ref, child) {
   final lastLocation = ref.watch(lastChildLocationProvider(child.code));
   final connectionStatus = ref.watch(webSocketStatusProvider(child.code));
   final hasAlert = ref.watch(childHasActiveAlertProvider(child.code));
@@ -113,7 +113,7 @@ final monitoredChildProvider = Provider.family<Child, Child>((ref, child) {
 });
 
 // Provee la lista completa de niños con sus datos de monitoreo en tiempo real
-final monitoredChildrenProvider = Provider<AsyncValue<List<Child>>>((ref) {
+final monitoredChildrenProvider = Provider.autoDispose<AsyncValue<List<Child>>>((ref) {
   final childrenAsync = ref.watch(childListProvider);
   return childrenAsync.whenData((list) {
     return list.map((child) {

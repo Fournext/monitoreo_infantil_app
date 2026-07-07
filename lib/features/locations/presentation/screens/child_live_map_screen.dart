@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../daycares/presentation/providers/daycare_provider.dart';
 import '../providers/location_provider.dart';
 import '../widgets/child_map_marker.dart';
 import '../widgets/location_status_card.dart';
@@ -39,17 +40,34 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
   @override
   Widget build(BuildContext context) {
     // Escuchar el flujo de ubicación en tiempo real
-    final locationAsync = ref.watch(childLocationStreamProvider(widget.childCode));
-    final restLocationAsync = ref.watch(lastKnownLocationRESTProvider(widget.childCode));
+    final locationAsync = ref.watch(
+      childLocationStreamProvider(widget.childCode),
+    );
+    final restLocationAsync = ref.watch(
+      lastKnownLocationRESTProvider(widget.childCode),
+    );
     final status = ref.watch(webSocketStatusProvider(widget.childCode));
+
+    // Obtener la guardería asociada para dibujar su geocerca
+    final daycaresAsync = ref.watch(daycareListProvider);
+    final daycare = daycaresAsync.maybeWhen(
+      data: (list) {
+        try {
+          return list.firstWhere(
+            (d) => d.code.toUpperCase() == widget.daycareCode.toUpperCase(),
+          );
+        } catch (_) {
+          return null;
+        }
+      },
+      orElse: () => null,
+    );
 
     // Obtener la última ubicación de forma reactiva, con fallback a REST
     final lastLocation = locationAsync.maybeWhen(
       data: (loc) => loc,
-      orElse: () => restLocationAsync.maybeWhen(
-        data: (loc) => loc,
-        orElse: () => null,
-      ),
+      orElse: () =>
+          restLocationAsync.maybeWhen(data: (loc) => loc, orElse: () => null),
     );
 
     // Centrar automáticamente en la primera emisión de coordenadas
@@ -65,10 +83,17 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
     }
 
     // Iniciales para el avatar
-    final initials = widget.childName.trim().split(' ').map((e) => e[0].toUpperCase()).take(2).join();
-    
+    final initials = widget.childName
+        .trim()
+        .split(' ')
+        .map((e) => e[0].toUpperCase())
+        .take(2)
+        .join();
+
     // Determinar si hay alerta activa
-    final hasAlert = widget.alertMessage != null || (lastLocation != null && !lastLocation.isInsideArea);
+    final hasAlert =
+        widget.alertMessage != null ||
+        (lastLocation != null && !lastLocation.isInsideArea);
 
     return Scaffold(
       body: Stack(
@@ -77,7 +102,10 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: const LatLng(-17.7833, -63.1821), // Santa Cruz fallback
+              initialCenter: const LatLng(
+                -17.7833,
+                -63.1821,
+              ), // Santa Cruz fallback
               initialZoom: 16.0,
               maxZoom: 19.0,
               minZoom: 10.0,
@@ -87,16 +115,35 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.monitoreo_infantil_app',
               ),
+              if (daycare?.area != null && daycare!.area!.isNotEmpty)
+                PolygonLayer(
+                  polygons: [
+                    Polygon(
+                      points: daycare.area!,
+                      color: AppColors.success.withOpacity(0.12),
+                      borderColor: AppColors.success.withOpacity(0.6),
+                      borderStrokeWidth: 2.5,
+                      isFilled: true,
+                    ),
+                  ],
+                ),
               if (lastLocation != null) ...[
                 // Círculo de Precisión GPS (accuracy)
                 CircleLayer(
                   circles: [
                     CircleMarker(
-                      point: LatLng(lastLocation.latitude, lastLocation.longitude),
-                      color: (hasAlert ? AppColors.danger : AppColors.primary).withOpacity(0.12),
+                      point: LatLng(
+                        lastLocation.latitude,
+                        lastLocation.longitude,
+                      ),
+                      color: (hasAlert ? AppColors.danger : AppColors.primary)
+                          .withOpacity(0.12),
                       borderStrokeWidth: 1.5,
-                      borderColor: hasAlert ? AppColors.danger : AppColors.primary,
+                      borderColor: hasAlert
+                          ? AppColors.danger
+                          : AppColors.primary,
                       radius: lastLocation.accuracy,
+                      useRadiusInMeter: true,
                     ),
                   ],
                 ),
@@ -104,7 +151,10 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
                 MarkerLayer(
                   markers: [
                     Marker(
-                      point: LatLng(lastLocation.latitude, lastLocation.longitude),
+                      point: LatLng(
+                        lastLocation.latitude,
+                        lastLocation.longitude,
+                      ),
                       width: 60,
                       height: 60,
                       child: ChildMapMarker(
@@ -144,7 +194,10 @@ class _ChildLiveMapScreenState extends ConsumerState<ChildLiveMapScreen> {
                   child: Card(
                     margin: EdgeInsets.all(32),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [

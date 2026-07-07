@@ -45,20 +45,31 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
         await fcmService.init();
         
         // Solicitar permisos de manera inicial
-        await fcmService.requestPermissions();
+        final settings = await fcmService.requestPermissions();
+        // ignore: avoid_print
+        print('[SplashScreen] Estado del permiso de notificaciones: ${settings.authorizationStatus}');
         
-        // Pre-cargar el token FCM
+        // ignore: avoid_print
+        print('[SplashScreen] Obteniendo token FCM...');
         final token = await fcmService.getFcmToken();
+        // ignore: avoid_print
+        print('[SplashScreen] Token FCM obtenido: $token');
         
-        // Si hay una sesión activa, registrar el token FCM en el servidor
         final hasSession = await ref.read(authRepositoryProvider).hasSession();
+        // ignore: avoid_print
+        print('[SplashScreen] ¿Tiene sesión activa?: $hasSession');
+        
         if (hasSession && token != null) {
+          // ignore: avoid_print
+          print('[SplashScreen] Registrando token FCM en el servidor...');
           final registerFcmTokenUseCase = ref.read(registerFcmTokenUseCaseProvider);
           await registerFcmTokenUseCase.execute(
             fcmToken: token,
             platform: 'android',
             deviceIdentifier: 'device-123',
           );
+          // ignore: avoid_print
+          print('[SplashScreen] Registro de token FCM completado con éxito.');
         }
       } catch (e) {
         // ignore: avoid_print
