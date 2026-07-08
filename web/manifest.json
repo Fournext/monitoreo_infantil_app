@@ -1,6 +1,6 @@
 {
-    "name": "monitoreo_infantil_app",
-    "short_name": "monitoreo_infantil_app",
+    "name": "KidsGuard Tutor",
+    "short_name": "KidsGuard Tutor",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

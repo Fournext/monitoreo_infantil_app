@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   // App Name
-  static const String appName = 'Monitoreo Infantil SIG';
+  static const String appName = 'KidsGuard Tutor';
 
   // Rutas de navegación
   static const String routeSplash = '/';

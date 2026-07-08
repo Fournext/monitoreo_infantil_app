@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +40,7 @@ final saveNotificationUseCaseProvider = Provider<SaveNotificationUseCase>((ref) 
 class NotificationNotifier extends StateNotifier<AsyncValue<List<AlertNotification>>> {
   final GetNotificationsUseCase _getNotifications;
   final NotificationRepository _repository;
+  Timer? _timer;
 
   NotificationNotifier({
     required GetNotificationsUseCase getNotifications,
@@ -47,6 +49,31 @@ class NotificationNotifier extends StateNotifier<AsyncValue<List<AlertNotificati
         _repository = repository,
         super(const AsyncValue.loading()) {
     loadNotifications();
+    _startPolling();
+  }
+
+  void _startPolling() {
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => silentRefresh());
+  }
+
+  Future<void> silentRefresh() async {
+    try {
+      final notifications = await _getNotifications.execute();
+      if (mounted) {
+        state = AsyncValue.data(notifications);
+      }
+    } catch (e, stack) {
+      // En refresco silencioso no cambiamos el estado si ya tenemos datos previos
+      if (state.hasError && !state.hasValue) {
+        state = AsyncValue.error(e, stack);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> loadNotifications() async {
